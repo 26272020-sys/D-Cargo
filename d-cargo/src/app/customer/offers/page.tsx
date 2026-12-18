@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { requireCustomer } from "@/lib/customer";
-import { offerStatusLabels } from "@/lib/labels";
+import { db } from "../../../lib/db";
+import { requireCustomer } from "../../../lib/customer";
+import { offerStatusLabels } from "../../../lib/labels";
 
 export default async function CustomerOffers() {
   const { user } = await requireCustomer();
