@@ -1,0 +1,175 @@
+// D-Cargo — ОБЩАЯ схема базы данных.
+// Её используют оба разработчика (Customer и Carrier).
+// Без согласия второго человека эту схему не менять.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Списки значений ----------
+
+enum Role {
+  CUSTOMER
+  CARRIER
+  ADMIN
+}
+
+// OPEN -> ASSIGNED -> IN_TRANSIT -> DELIVERED -> COMPLETED
+enum OrderStatus {
+  OPEN        // заявка открыта, ждёт предложений
+  ASSIGNED    // заказчик выбрал перевозчика
+  IN_TRANSIT  // груз в пути
+  DELIVERED   // перевозчик доставил груз
+  COMPLETED   // заказчик подтвердил получение
+  CANCELLED   // отменена
+}
+
+enum OfferStatus {
+  PENDING     // ждёт решения заказчика
+  ACCEPTED    // заказчик принял
+  REJECTED    // заказчик отклонил
+  WITHDRAWN   // перевозчик забрал предложение
+}
+
+enum VehicleType {
+  TENT          // тент
+  REFRIGERATOR  // рефрижератор
+  FLATBED       // бортовой
+  VAN           // фургон
+  TANKER        // цистерна
+  CONTAINER     // контейнеровоз
+  OTHER
+}
+
+// ---------- Таблицы ----------
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         Role
+  createdAt    DateTime @default(now())
+
+  company Company? // только у перевозчика
+
+  ordersAsCustomer Order[]  @relation("OrderCustomer") // заявки заказчика
+  ordersAsCarrier  Order[]  @relation("OrderCarrier")  // заказы, где он перевозчик
+  offers           Offer[]
+  reviewsWritten   Review[] @relation("ReviewAuthor")
+  reviewsReceived  Review[] @relation("ReviewTarget")
+  notifications    Notification[]
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  bin         String?  // БИН / ИИН
+  city        String?
+  phone       String?
+  description String?
+  createdAt   DateTime @default(now())
+
+  ownerId String @unique
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  vehicles Vehicle[]
+}
+
+model Vehicle {
+  id          String      @id @default(cuid())
+  type        VehicleType
+  plateNumber String?
+  capacityKg  Int         // грузоподъёмность, кг
+  volumeM3    Float?      // объём кузова, м³
+  createdAt   DateTime    @default(now())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  offers Offer[]
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  fromCity     String
+  toCity       String
+  cargoType    String
+  weightKg     Float
+  volumeM3     Float?
+  description  String?
+  pickupDate   DateTime?
+  deliveryDate DateTime
+  status       OrderStatus @default(OPEN)
+  agreedPrice  Int?        // цена в тенге, после принятия предложения
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  customerId String
+  customer   User   @relation("OrderCustomer", fields: [customerId], references: [id])
+
+  carrierId String? // заполняется, когда заказчик принял предложение
+  carrier   User?   @relation("OrderCarrier", fields: [carrierId], references: [id])
+
+  offers  Offer[]
+  reviews Review[]
+
+  @@index([status])
+  @@index([fromCity, toCity])
+}
+
+model Offer {
+  id        String      @id @default(cuid())
+  price     Int         // цена в тенге
+  comment   String?
+  status    OfferStatus @default(PENDING)
+  createdAt DateTime    @default(now())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  carrierId String
+  carrier   User   @relation(fields: [carrierId], references: [id])
+
+  vehicleId String?
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
+
+  // один перевозчик — одно предложение на заявку
+  @@unique([orderId, carrierId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int      // от 1 до 5
+  comment   String?
+  createdAt DateTime @default(now())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation("ReviewAuthor", fields: [authorId], references: [id])
+
+  targetId String
+  target   User   @relation("ReviewTarget", fields: [targetId], references: [id])
+
+  // один отзыв от человека на один заказ
+  @@unique([orderId, authorId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  text      String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
