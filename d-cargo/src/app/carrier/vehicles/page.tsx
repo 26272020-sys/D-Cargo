@@ -1,7 +1,7 @@
-import { addVehicleAction, deleteVehicleAction } from "@/actions/carrier";
-import { db } from "@/lib/db";
-import { requireCarrier } from "@/lib/carrier";
-import { vehicleTypeLabels } from "@/lib/labels";
+import { addVehicleAction, deleteVehicleAction } from "../../../actions/carrier";
+import { db } from "../../../lib/db";
+import { requireCarrier } from "../../../lib/carrier";
+import { vehicleTypeLabels } from "../../../lib/labels";
 
 export default async function CarrierVehicles() {
   const { company } = await requireCarrier();
