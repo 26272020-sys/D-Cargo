@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { logoutAction } from "@/actions/auth";
-import { requireCustomer } from "@/lib/customer";
+import { logoutAction } from "../../actions/auth";
+import { requireCustomer } from "../../lib/customer";
 
 const links = [
   { href: "/customer/dashboard", label: "Обзор" },
