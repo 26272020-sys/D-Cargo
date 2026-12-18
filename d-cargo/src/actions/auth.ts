@@ -3,8 +3,8 @@
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { createSession, destroySession } from "@/lib/session";
+import { db } from "../lib/db";
+import { createSession, destroySession } from "../lib/session";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Введите имя"),
