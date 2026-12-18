@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireCustomer } from "@/lib/customer";
-import { acceptOfferAction, cancelOrderAction, confirmDeliveryAction, createReviewAction } from "@/actions/customer";
-import { offerStatusLabels, orderStatusLabels, vehicleTypeLabels } from "@/lib/labels";
+import { db } from "../../../../lib/db";
+import { requireCustomer } from "../../../../lib/customer";
+import { acceptOfferAction, cancelOrderAction, confirmDeliveryAction, createReviewAction } from "../../../../actions/customer";
+import { offerStatusLabels, orderStatusLabels, vehicleTypeLabels } from "../../../../lib/labels";
 
 export default async function CustomerOrderDetails({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ success?: string; error?: string }> }) {
   const { user } = await requireCustomer();
