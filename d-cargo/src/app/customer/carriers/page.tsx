@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { requireCustomer } from "@/lib/customer";
+import { db } from "../../../lib/db";
+import { requireCustomer } from "../../../lib/customer";
 
 export default async function CustomerCarriers() {
   await requireCustomer();
