@@ -1,7 +1,7 @@
-import { deliverOrderAction, startOrderAction } from "@/actions/carrier";
-import { db } from "@/lib/db";
-import { requireCarrier } from "@/lib/carrier";
-import { orderStatusLabels, vehicleTypeLabels } from "@/lib/labels";
+import { deliverOrderAction, startOrderAction } from "../../../actions/carrier";
+import { db } from "../../../lib/db";
+import { requireCarrier } from "../../../lib/carrier";
+import { orderStatusLabels, vehicleTypeLabels } from "../../../lib/labels";
 
 export default async function CarrierActiveOrders({ searchParams }: { searchParams: Promise<{ success?: string; error?: string }> }) {
   const { user } = await requireCarrier();
