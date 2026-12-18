@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireCarrier } from "@/lib/carrier";
+import { db } from "../lib/db";
+import { requireCarrier } from "../lib/carrier";
 
 export async function updateCompanyAction(formData: FormData) {
   const { company } = await requireCarrier();
