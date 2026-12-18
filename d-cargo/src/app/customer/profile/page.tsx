@@ -1,5 +1,5 @@
-import { requireCustomer } from "@/lib/customer";
-import { updateCustomerProfileAction } from "@/actions/customer";
+import { requireCustomer } from "../../../lib/customer";
+import { updateCustomerProfileAction } from "../../../actions/customer";
 
 export default async function CustomerProfile({ searchParams }: { searchParams: Promise<{ success?: string; error?: string }> }) {
   const { user } = await requireCustomer();
