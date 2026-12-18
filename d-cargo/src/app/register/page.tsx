@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { registerAction } from "@/actions/auth";
+import { registerAction } from "../../actions/auth";
 
 export default async function RegisterPage({
   searchParams,
