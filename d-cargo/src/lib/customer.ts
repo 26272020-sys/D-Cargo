@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { getSession } from "@/lib/session";
+import { db } from "./db";
+import { getSession } from "./session";
 
 // Общая с перевозчиком сессия; здесь проверяется роль заказчика.
 export async function requireCustomer() {
