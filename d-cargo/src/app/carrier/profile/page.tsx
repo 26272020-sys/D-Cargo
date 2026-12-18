@@ -1,5 +1,5 @@
-import { updateCompanyAction } from "@/actions/carrier";
-import { requireCarrier } from "@/lib/carrier";
+import { updateCompanyAction } from "../../../actions/carrier";
+import { requireCarrier } from "../../../lib/carrier";
 
 export default async function CarrierProfile() {
   const { user, company } = await requireCarrier();
