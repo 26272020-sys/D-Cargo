@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { requireCarrier } from "@/lib/carrier";
+import { db } from "../../../lib/db";
+import { requireCarrier } from "../../../lib/carrier";
 
 export default async function CarrierDashboard() {
   const { user, company } = await requireCarrier();
