@@ -1,6 +1,6 @@
-import { createOfferAction } from "@/actions/carrier";
-import { db } from "@/lib/db";
-import { requireCarrier } from "@/lib/carrier";
+import { createOfferAction } from "../../../../actions/carrier";
+import { db } from "../../../../lib/db";
+import { requireCarrier } from "../../../../lib/carrier";
 
 const money = (n: number) => `${n.toLocaleString("ru-RU")} ₸`;
 
