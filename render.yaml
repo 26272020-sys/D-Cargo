@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: d-cargo
+    runtime: node
+    plan: free
+    rootDir: d-cargo
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
