@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { withdrawOfferAction } from "@/actions/carrier";
-import { db } from "@/lib/db";
-import { requireCarrier } from "@/lib/carrier";
-import { offerStatusLabels, orderStatusLabels } from "@/lib/labels";
+import { withdrawOfferAction } from "../../../actions/carrier";
+import { db } from "../../../lib/db";
+import { requireCarrier } from "../../../lib/carrier";
+import { offerStatusLabels, orderStatusLabels } from "../../../lib/labels";
 
 export default async function CarrierOffers({ searchParams }: { searchParams: Promise<{ success?: string; error?: string }> }) {
   const { user } = await requireCarrier();
