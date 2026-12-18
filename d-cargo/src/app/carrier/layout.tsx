@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { logoutAction } from "@/actions/auth";
-import { requireCarrier } from "@/lib/carrier";
+import { logoutAction } from "../../../actions/auth";
+import { requireCarrier } from "../../../lib/carrier";
 
 const links = [
   { href: "/carrier/dashboard", label: "Главная" },
