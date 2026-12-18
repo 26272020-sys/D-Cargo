@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { loginAction } from "@/actions/auth";
+import { loginAction } from "../../actions/auth";
 
 export default async function LoginPage({
   searchParams,
