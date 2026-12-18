@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { createOrderAction } from "@/actions/customer";
-import { requireCustomer } from "@/lib/customer";
+import { createOrderAction } from "../../../actions/customer";
+import { requireCustomer } from "../../../lib/customer";
 
 export default async function CreateOrderPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireCustomer();
