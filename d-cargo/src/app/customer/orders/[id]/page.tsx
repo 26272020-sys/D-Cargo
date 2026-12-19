@@ -1,15 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "../../../../lib/db";
-import { requireCustomer } from "../../../../lib/customer";
-import { acceptOfferAction, cancelOrderAction, confirmDeliveryAction, createReviewAction } from "../../../../actions/customer";
-import { offerStatusLabels, orderStatusLabels, vehicleTypeLabels } from "../../../../lib/labels";
+import { db } from "@/lib/db";
+import { requireCustomer } from "@/lib/customer";
+import { acceptOfferAction, cancelOrderAction, confirmDeliveryAction, createReviewAction } from "@/actions/customer";
+import { offerStatusLabels, orderStatusLabels, vehicleTypeLabels } from "@/lib/labels";
+
+function ratingText(list: { rating: number }[]) {
+  if (list.length === 0) return "Нет отзывов";
+  const avg = list.reduce((sum, r) => sum + r.rating, 0) / list.length;
+  return `★ ${avg.toFixed(1)} (${list.length})`;
+}
 
 export default async function CustomerOrderDetails({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ success?: string; error?: string }> }) {
   const { user } = await requireCustomer();
   const { id } = await params;
   const query = await searchParams;
-  const order = await db.order.findFirst({ where: { id, customerId: user.id }, include: { carrier: { include: { company: true } }, offers: { include: { carrier: { include: { company: true } }, vehicle: true }, orderBy: { price: "asc" } }, reviews: true } });
+  const order = await db.order.findFirst({ where: { id, customerId: user.id }, include: { carrier: { include: { company: true } }, offers: { include: { carrier: { include: { company: true, reviewsReceived: { select: { rating: true } } } }, vehicle: true }, orderBy: { price: "asc" } }, reviews: true } });
   if (!order) notFound();
   const reviewExists = order.reviews.some(r => r.authorId === user.id);
   return <div className="mx-auto max-w-4xl">
@@ -25,7 +31,7 @@ export default async function CustomerOrderDetails({ params, searchParams }: { p
     {order.carrier && <section className="card mt-4"><h2 className="font-semibold">Выбранный перевозчик</h2><p className="mt-2 font-medium">{order.carrier.company?.name ?? order.carrier.name}</p><p className="text-sm text-slate-600">{order.carrier.phone ?? order.carrier.company?.phone ?? "Телефон не указан"} · {order.carrier.email}</p></section>}
     <section className="mt-5"><h2 className="mb-3 text-lg font-semibold">Предложения перевозчиков ({order.offers.length})</h2>
       {order.offers.length === 0 ? <div className="card text-sm text-slate-500">Предложений пока нет. Проверяйте страницу позже.</div> : <div className="grid gap-3">{order.offers.map(o => <div key={o.id} className="card">
-        <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-semibold">{o.carrier.company?.name ?? o.carrier.name}</p><p className="text-xs text-slate-500">{o.carrier.company?.city ?? "Город не указан"} · {o.carrier.phone ?? o.carrier.company?.phone ?? o.carrier.email}</p></div><p className="text-xl font-bold">{o.price.toLocaleString("ru-RU")} ₸</p></div>
+        <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-semibold">{o.carrier.company?.name ?? o.carrier.name} <span className="ml-1 text-sm font-medium text-amber-600">{ratingText(o.carrier.reviewsReceived)}</span></p><p className="text-xs text-slate-500">{o.carrier.company?.city ?? "Город не указан"} · {o.carrier.phone ?? o.carrier.company?.phone ?? o.carrier.email}</p></div><p className="text-xl font-bold">{o.price.toLocaleString("ru-RU")} ₸</p></div>
         {o.vehicle && <p className="mt-2 text-sm text-slate-600">Транспорт: {vehicleTypeLabels[o.vehicle.type]} · {o.vehicle.capacityKg.toLocaleString("ru-RU")} кг</p>}
         {o.comment && <p className="mt-2 text-sm text-slate-600">{o.comment}</p>}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-slate-500">{offerStatusLabels[o.status]}</span>{order.status === "OPEN" && o.status === "PENDING" && <form action={acceptOfferAction}><input type="hidden" name="offerId" value={o.id}/><button className="btn">Выбрать перевозчика</button></form>}</div>
